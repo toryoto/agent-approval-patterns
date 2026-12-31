@@ -39,10 +39,11 @@ docker compose down
 
 ## 開発する
 
-Node.js 24とpnpm 10を使い、型検査とテストを手元で実行します。
+Node.js 24とpnpm 10を使い、リント、型検査、テストを手元で実行します。整形と自動修正は `pnpm format` で行います。
 
 ```sh
 pnpm install
+pnpm check
 pnpm typecheck
 pnpm test
 ```

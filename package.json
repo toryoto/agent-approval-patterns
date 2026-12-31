@@ -8,10 +8,13 @@
     "node": "24.x"
   },
   "scripts": {
+    "check": "biome check --error-on-warnings",
+    "format": "biome check --write",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/node": "24.19.5",
     "typescript": "7.1.2"
   }
