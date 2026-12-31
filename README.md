@@ -21,6 +21,29 @@ AIエージェントの送金を題材に、本人の承認を強制する2つ�
 | 4. 承認を仲介するゲートウェイやアプリに、誤りがある | 通る | 止まる | 止まる |
 | 5. 未使用のトークンを別のエージェントが使う | 対象外 | 通る | 止まる |
 
+## 構成
+
+ゲートウェイ型では、エージェントの依頼を本人が承認すると、ゲートウェイが送金APIへ転送します。
+
+```mermaid
+flowchart LR
+  agent[エージェント] -- 1. 送金を依頼 --> gateway[ゲートウェイ]
+  approver[本人] -- 2. 内容を見て承認 --> gateway
+  agent -- 3. 承認IDを付けて再依頼 --> gateway
+  gateway -- 4. 転送 --> payments[送金API]
+```
+
+| 登場人物 | フォルダ | 持つ認証情報 |
+| --- | --- | --- |
+| エージェント | [actors/agent](actors/agent) | `agent-api-key`：ゲートウェイに依頼する |
+| 本人 | [actors/approver](actors/approver) | `approver-api-key`：承認・拒否する。本人のログインの代わりに使う |
+| ゲートウェイ | [apps/gateway](apps/gateway) | `payments-api-token`：送金APIを呼ぶ。2つのAPIキーも、照合のために持つ |
+| 送金API | [apps/payments-api](apps/payments-api) | `jwks.json`：トークンの署名を検証する公開鍵 |
+
+エージェントと本人は、[experiments](experiments) のシナリオの指示どおりに動くプログラムで、LLMは使いません。対照では、送金APIのトークンを直接持つ別のエージェント（`unprotected-agent`）を使います。
+
+コードは、攻撃の手順を書いた [experiments/scenarios](experiments/scenarios)、承認を強制する [routes.ts](apps/gateway/src/routes.ts)、承認の状態を管理する [approvals.ts](apps/gateway/src/approvals.ts) の順に読むと、流れを追えます。
+
 ## 実験を動かす
 
 Dockerだけを使います。鍵と残高を初期状態に戻し、すべてのシナリオを実行します。
