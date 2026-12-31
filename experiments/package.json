@@ -1,0 +1,11 @@
+{
+  "name": "@agent-approval-patterns/experiments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@agent-approval-patterns/contracts": "workspace:*"
+  }
+}

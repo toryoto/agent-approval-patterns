@@ -5,3 +5,9 @@
 !pnpm-workspace.yaml
 !apps/*/package.json
 !apps/*/src
+!packages/*/package.json
+!packages/*/src
+!scripts/*.ts
+!experiments/package.json
+!experiments/*.ts
+!experiments/scenarios

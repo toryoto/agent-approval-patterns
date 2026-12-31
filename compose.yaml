@@ -1,9 +1,32 @@
+x-token-environment: &token-environment
+  TOKEN_ISSUER: http://localhost:4000
+  TOKEN_AUDIENCE: http://localhost:5000/payments
+
 services:
+  credentials:
+    build:
+      context: .
+      target: credentials
+    environment: *token-environment
+    volumes:
+      - public-key:/credentials/public
+      - tokens:/credentials/tokens
+
   payments-api:
-    build: .
-    ports:
-      # macOS の AirPlay が5000番を使うため、ホスト側は5001番にする。
-      - "127.0.0.1:5001:5000"
+    build:
+      context: .
+      target: payments-api
+    environment:
+      <<: *token-environment
+      JWKS_PATH: /credentials/public/jwks.json
+      DATABASE_PATH: /data/payments.sqlite
+    volumes:
+      - public-key:/credentials/public:ro
+    # 実験ごとに残高を初期状態へ戻すため、DBを永続化しない。
+    tmpfs: /data
+    depends_on:
+      credentials:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -12,6 +35,22 @@ services:
           "-e",
           "fetch('http://localhost:5000/health').then((r) => process.exit(r.ok ? 0 : 1))",
         ]
-      interval: 5s
+      interval: 2s
       timeout: 3s
       retries: 5
+
+  experiments:
+    profiles: [experiments]
+    build:
+      context: .
+      target: experiments
+    volumes:
+      - tokens:/credentials/tokens:ro
+      - ./experiments/results:/app/experiments/results
+    depends_on:
+      payments-api:
+        condition: service_healthy
+
+volumes:
+  public-key:
+  tokens:

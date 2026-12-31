@@ -1,4 +1,7 @@
 packages:
   - apps/*
-
+  - packages/*
+  - experiments
 saveExact: true
+catalog:
+  jose: 6.3.1

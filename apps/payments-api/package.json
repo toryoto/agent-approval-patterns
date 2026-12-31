@@ -8,7 +8,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@agent-approval-patterns/contracts": "workspace:*",
     "@hono/node-server": "2.2.0",
-    "hono": "5.0.7"
+    "hono": "5.0.7",
+    "jose": "catalog:"
   }
 }

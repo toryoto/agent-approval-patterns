@@ -4,9 +4,19 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    jose:
+      specifier: 6.3.1
+      version: 6.3.1
+
 importers:
 
   .:
+    dependencies:
+      jose:
+        specifier: 'catalog:'
+        version: 6.3.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.12
@@ -20,12 +30,30 @@ importers:
 
   apps/payments-api:
     dependencies:
+      '@agent-approval-patterns/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.7)
       hono:
         specifier: 5.0.7
         version: 5.0.7
+      jose:
+        specifier: 'catalog:'
+        version: 6.3.1
+
+  experiments:
+    dependencies:
+      '@agent-approval-patterns/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
+
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 
@@ -237,6 +265,9 @@ packages:
     resolution: {integrity: sha512-YZ0M/t5liB3gN9ik2qzVucEixBVRT/Yv3RL4WrQH+LHD1Bkxk3GKaHJ+eAj+4LtLq+2rA1Ce2tsaO2pNW3e5nQ==}
     engines: {node: '>=22.12.0'}
 
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
@@ -244,6 +275,9 @@ packages:
 
   undici-types@7.24.6:
     resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -363,6 +397,8 @@ snapshots:
 
   hono@5.0.7: {}
 
+  jose@6.3.1: {}
+
   typescript@7.1.2:
     optionalDependencies:
       '@typescript/typescript-aix-ppc64': 7.1.2
@@ -388,3 +424,5 @@ snapshots:
       '@typescript/typescript-win32-x64': 7.1.2
 
   undici-types@7.24.6: {}
+
+  zod@4.6.7: {}

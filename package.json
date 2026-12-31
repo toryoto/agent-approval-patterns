@@ -10,8 +10,11 @@
   "scripts": {
     "check": "biome check --error-on-warnings",
     "format": "biome check --write",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "tsc && pnpm -r typecheck",
     "test": "pnpm -r test"
+  },
+  "dependencies": {
+    "jose": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
