@@ -1,6 +1,10 @@
 import type { JWTPayload } from "jose";
 
-/** トークンの scope（空白区切り）に、必要な権限が含まれるかを返す。 */
+/**
+ * トークンに、必要な権限が含まれるかを返す。
+ *
+ * @param accessTokenPayload - 検証済みのアクセストークンのペイロード
+ */
 export function hasScope(
   accessTokenPayload: JWTPayload,
   requiredScope: string,

@@ -7,6 +7,11 @@ import {
   jwtVerify,
 } from "jose";
 
+/**
+ * アクセストークンを検証する。
+ *
+ * @returns 有効ならペイロード、無効なら null
+ */
 export type AccessTokenVerifier = (
   accessToken: string,
 ) => Promise<JWTPayload | null>;
@@ -17,7 +22,11 @@ export interface AccessTokenVerifierOptions {
   jwks: JSONWebKeySet;
 }
 
-/** 有効なトークンならペイロードを、無効なら null を返す検証関数を作る。 */
+/**
+ * 署名、発行者、宛先、期限を検証する関数を作る。
+ *
+ * @returns 検証関数。scope は検証しないため、呼び出し側で確かめる
+ */
 export function createAccessTokenVerifier({
   issuer,
   audience,

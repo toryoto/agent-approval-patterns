@@ -3,9 +3,11 @@ import { DatabaseSync } from "node:sqlite";
 
 const INITIAL_BALANCE = 100_000;
 
+/** 送金元の1つの口座を管理する。金額の単位は円とする。 */
 export class Ledger {
   readonly #database: DatabaseSync;
 
+  /** DBファイルがなければ、残高100,000円の口座を作る。 */
   constructor(databasePath: string) {
     this.#database = new DatabaseSync(databasePath);
     this.#database.exec(`
@@ -25,7 +27,12 @@ export class Ledger {
     return row.balance;
   }
 
-  /** 残高から引き落とす。残高が足りなければ、変更せずに false を返す。 */
+  /**
+   * 残高から引き落とす。
+   *
+   * @param amount - 引き落とす金額（円）
+   * @returns 引き落とせれば true。残高が足りなければ、変更せずに false
+   */
   withdraw(amount: number): boolean {
     const { changes } = this.#database
       .prepare(

@@ -17,6 +17,7 @@ export interface RoutesDependencies {
   ledger: Ledger;
 }
 
+/** 送金APIのルートを作る。/health 以外は、有効なアクセストークンと、操作に応じた scope を必要とする。 */
 export function createRoutes({
   verifyAccessToken,
   ledger,
