@@ -10,20 +10,20 @@ export interface RoutesDependencies {
   policy: Policy;
   approvals: Approvals;
   forwardToUpstream: UpstreamForwarder;
-  agentKey: string;
-  approverKey: string;
+  agentApiKey: string;
+  approverApiKey: string;
 }
 
 /**
  * ゲートウェイのルートを作る。
- * /approvals は approverKey、それ以外は agentKey を持つ呼び出し元だけが使える。
+ * /approvals は approverApiKey、それ以外は agentApiKey を持つ呼び出し元だけが使える。
  */
 export function createRoutes(dependencies: RoutesDependencies): Hono {
   const routes = new Hono();
 
   routes.get("/health", (c) => c.json({ status: "ok" }));
   routes.route("/approvals", createApprovalRoutes(dependencies));
-  routes.all("*", bearerAuth({ token: dependencies.agentKey }), (c) =>
+  routes.all("*", bearerAuth({ token: dependencies.agentApiKey }), (c) =>
     enforcePolicy(c, dependencies),
   );
 
@@ -33,10 +33,10 @@ export function createRoutes(dependencies: RoutesDependencies): Hono {
 /** 本人だけが使える、承認の確認と判断のルートを作る。 */
 function createApprovalRoutes({
   approvals,
-  approverKey,
+  approverApiKey,
 }: RoutesDependencies): Hono {
   const routes = new Hono();
-  routes.use(bearerAuth({ token: approverKey }));
+  routes.use(bearerAuth({ token: approverApiKey }));
 
   routes.get("/:id", (c) => {
     const pending = approvals.findPending(c.req.param("id"));

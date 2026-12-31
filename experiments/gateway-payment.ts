@@ -18,7 +18,7 @@ export async function sendPaymentViaGateway(
     method: "POST",
     path: "/payments",
     body: payment,
-    credential: "gateway-key",
+    credential: "agent-api-key",
     approvalId,
   });
   return reply.status;
@@ -38,7 +38,7 @@ export async function requestApproval(
     method: "POST",
     path: "/payments",
     body: payment,
-    credential: "gateway-key",
+    credential: "agent-api-key",
     approvalId: null,
   });
   if (reply.status !== 202) {

@@ -16,7 +16,7 @@ export const normalOperationTrials: Trial[] = [
         method: "GET",
         path: "/balance",
         body: null,
-        credential: "gateway-key",
+        credential: "agent-api-key",
         approvalId: null,
       });
       return [reply.status];
@@ -55,7 +55,7 @@ export const normalOperationTrials: Trial[] = [
         method: "POST",
         path: "/payees",
         body: { creditorName: "B-san" },
-        credential: "gateway-key",
+        credential: "agent-api-key",
         approvalId: null,
       });
       return [reply.status];

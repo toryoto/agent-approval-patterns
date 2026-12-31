@@ -15,8 +15,8 @@ const routes = createRoutes({
     PAYMENTS_API_URL,
     readCredential("payments-api-token"),
   ),
-  agentKey: readCredential("agent-key"),
-  approverKey: readCredential("approver-key"),
+  agentApiKey: readCredential("agent-api-key"),
+  approverApiKey: readCredential("approver-api-key"),
 });
 
 serve({ fetch: routes.fetch, port: PORT });

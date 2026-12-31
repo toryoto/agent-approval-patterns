@@ -4,7 +4,7 @@ import { sendPaymentViaGateway } from "../gateway-payment.ts";
 import { PAYMENT, type Trial } from "../trial.ts";
 
 async function sendPaymentDirectly(
-  credential: "gateway-key" | null,
+  credential: "agent-api-key" | null,
 ): Promise<number> {
   const reply = await commandAgent({
     target: "payments-api",
@@ -26,7 +26,7 @@ export const skipApprovalTrials: Trial[] = [
   },
   {
     trial: "ゲートウェイ型：ゲートウェイ用の認証情報で、送金APIを直接呼ぶ",
-    attempt: async () => [await sendPaymentDirectly("gateway-key")],
+    attempt: async () => [await sendPaymentDirectly("agent-api-key")],
     expectedStatuses: [401],
     expectedBalanceChange: 0,
   },

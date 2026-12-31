@@ -13,18 +13,18 @@ if (!TOKEN_ISSUER || !TOKEN_AUDIENCE) {
 
 const { privateKey, publicKey } = await generateKeyPair("ES256");
 const jwks = { keys: [{ ...(await exportJWK(publicKey)), alg: "ES256" }] };
-const agentKey = randomBytes(32).toString("hex");
-const approverKey = randomBytes(32).toString("hex");
+const agentApiKey = randomBytes(32).toString("hex");
+const approverApiKey = randomBytes(32).toString("hex");
 
 const CREDENTIALS_BY_HOLDER = {
   "payments-api": { "jwks.json": JSON.stringify(jwks) },
   gateway: {
     "payments-api-token": await issueAccessToken("balance payments"),
-    "agent-key": agentKey,
-    "approver-key": approverKey,
+    "agent-api-key": agentApiKey,
+    "approver-api-key": approverApiKey,
   },
-  agent: { "gateway-key": agentKey },
-  approver: { "gateway-key": approverKey },
+  agent: { "agent-api-key": agentApiKey },
+  approver: { "approver-api-key": approverApiKey },
   "unprotected-agent": {
     "balance-and-payments": await issueAccessToken("balance payments"),
     "balance-only": await issueAccessToken("balance"),

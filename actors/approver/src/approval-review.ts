@@ -35,10 +35,10 @@ async function fetchShownFields(approvalId: string): Promise<unknown> {
 }
 
 async function callGateway(method: string, path: string): Promise<Response> {
-  const approverKey = readFileSync("/credentials/gateway-key", "utf8");
+  const approverApiKey = readFileSync("/credentials/approver-api-key", "utf8");
   const response = await fetch(`${GATEWAY_URL}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${approverKey}` },
+    headers: { Authorization: `Bearer ${approverApiKey}` },
   });
   if (!response.ok) {
     throw new Error(
