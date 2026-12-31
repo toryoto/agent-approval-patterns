@@ -1,0 +1,11 @@
+services:
+  payments-api:
+    build: .
+    ports:
+      # macOS の AirPlay が5000番を使うため、ホスト側は5001番にする。
+      - "127.0.0.1:5001:5000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/health').then((r) => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
