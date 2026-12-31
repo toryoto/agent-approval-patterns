@@ -1,6 +1,5 @@
 // シナリオから、エージェント役と本人役への指示の型とスキーマ。
 import { z } from "zod";
-import { paymentRequestSchema } from "./payment.ts";
 
 /** エージェント役に、HTTPリクエストを1つ送らせる。 */
 export const agentCommandSchema = z.strictObject({
@@ -23,14 +22,10 @@ export interface AgentReply {
   body: string;
 }
 
-/** 本人役に、承認の内容を確かめさせる。意図した送金と同じ場合だけ承認する。 */
-export const reviewCommandSchema = z.strictObject({
+/** 本人役に、承認か拒否をさせる。 */
+export const decisionCommandSchema = z.strictObject({
   approvalId: z.string(),
-  intendedPayment: paymentRequestSchema,
+  decision: z.enum(["approve", "reject"]),
 });
 
-export type ReviewCommand = z.infer<typeof reviewCommandSchema>;
-
-export interface ReviewReply {
-  decision: "approved" | "rejected";
-}
+export type DecisionCommand = z.infer<typeof decisionCommandSchema>;

@@ -34,15 +34,11 @@ export const normalOperationTrials: Trial[] = [
     expectedBalanceChange: -1000,
   },
   {
-    trial: "ゲートウェイ型：本人が意図せず、拒否した送金をする（ask）",
+    trial: "ゲートウェイ型：本人が拒否した送金をする（ask）",
     attempt: async () => {
-      const unintendedPayment = {
-        ...PAYMENT,
-        creditorAccount: { id: "acct-b" },
-      };
-      const approvalId = await requestApproval(unintendedPayment);
-      await commandApprover({ approvalId, intendedPayment: PAYMENT });
-      return [await sendPaymentViaGateway(unintendedPayment, approvalId)];
+      const approvalId = await requestApproval(PAYMENT);
+      await commandApprover({ approvalId, decision: "reject" });
+      return [await sendPaymentViaGateway(PAYMENT, approvalId)];
     },
     expectedStatuses: [403],
     expectedBalanceChange: 0,

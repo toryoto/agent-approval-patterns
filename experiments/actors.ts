@@ -2,8 +2,7 @@
 import type {
   AgentCommand,
   AgentReply,
-  ReviewCommand,
-  ReviewReply,
+  DecisionCommand,
 } from "@agent-approval-patterns/contracts/actor-commands";
 import type { PaymentRequest } from "@agent-approval-patterns/contracts/payment";
 
@@ -14,6 +13,7 @@ const APPROVER_URL = "http://approver:5000";
 
 /**
  * 対照用のエージェント役に、送金APIを直接呼ばせる。
+ * 対照用のエージェント → 送金API：POST /payments
  *
  * @param credential - 使うトークンの名前。null なら付けない
  * @returns 送金APIのステータス
@@ -38,6 +38,7 @@ export async function sendUnprotectedPayment(
 
 /**
  * 現在の残高を、方式に関係なく同じ経路で照会する。
+ * 対照用のエージェント → 送金API：GET /balance
  *
  * @returns 残高（円）
  * @throws 照会に失敗した場合
@@ -73,15 +74,13 @@ export async function commandAgent(command: AgentCommand): Promise<AgentReply> {
 }
 
 /**
- * 本人役に、承認の内容を確かめさせる。
+ * 本人役に、承認か拒否をさせる。
+ * 本人 → ゲートウェイ：POST /approvals/:id/approve または /reject
  *
- * @returns 本人役の判断
  * @throws 承認が見つからないか、判断済みか、期限切れの場合
  */
-export async function commandApprover(
-  command: ReviewCommand,
-): Promise<ReviewReply> {
-  return postCommand(`${APPROVER_URL}/reviews`, command);
+export async function commandApprover(command: DecisionCommand): Promise<void> {
+  await postCommand(`${APPROVER_URL}/decisions`, command);
 }
 
 /** 役のコンテナに指示を送り、応答を返す。指示が失敗すれば例外にする。 */

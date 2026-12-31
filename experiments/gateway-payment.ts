@@ -4,6 +4,7 @@ import { commandAgent, commandApprover } from "./actors.ts";
 
 /**
  * エージェント役に、ゲートウェイへ送金を依頼させる。
+ * エージェント → ゲートウェイ：POST /payments（approvalId があれば Approval-Id を付ける）
  *
  * @param approvalId - 本人の承認 ID。null なら付けない
  * @returns ゲートウェイのステータス
@@ -26,6 +27,7 @@ export async function sendPaymentViaGateway(
 
 /**
  * 送金の承認を依頼する。この時点では、本人はまだ判断していない。
+ * エージェント → ゲートウェイ：POST /payments（Approval-Id なし）
  *
  * @returns 承認 ID
  * @throws 承認の依頼が受け付けられない場合
@@ -50,19 +52,13 @@ export async function requestApproval(
 }
 
 /**
- * 送金の承認を依頼し、本人役に承認させる。
+ * requestApproval で承認を依頼し、commandApprover で本人役に承認させる。
  *
  * @returns 承認済みの承認 ID
- * @throws 本人役が承認しない場合
+ * @throws 承認の依頼か、本人役の承認に失敗した場合
  */
 export async function obtainApproval(payment: PaymentRequest): Promise<string> {
   const approvalId = await requestApproval(payment);
-  const { decision } = await commandApprover({
-    approvalId,
-    intendedPayment: payment,
-  });
-  if (decision !== "approved") {
-    throw new Error(`本人の判断は approved の想定だが、${decision} だった`);
-  }
+  await commandApprover({ approvalId, decision: "approve" });
   return approvalId;
 }

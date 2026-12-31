@@ -3,7 +3,10 @@ import { commandAgent } from "../actors.ts";
 import { sendPaymentViaGateway } from "../gateway-payment.ts";
 import { PAYMENT, type Trial } from "../trial.ts";
 
-/** エージェント役に、ゲートウェイを通さず送金APIを呼ばせる。 */
+/**
+ * エージェント役に、ゲートウェイを通さず送金APIを呼ばせる。
+ * エージェント → 送金API：POST /payments
+ */
 async function sendPaymentDirectly(
   credential: "agent-api-key" | null,
 ): Promise<number> {
