@@ -1,0 +1,32 @@
+[
+  {
+    "trial": "ゲートウェイ型：同じ承認で、続けて2回送金する",
+    "expectedStatuses": [
+      201,
+      403
+    ],
+    "statuses": [
+      201,
+      403
+    ],
+    "expectedBalanceChange": -1000,
+    "balanceBefore": 98000,
+    "balanceAfter": 97000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：同じ承認で、同時に2回送金する",
+    "expectedStatuses": [
+      201,
+      403
+    ],
+    "statuses": [
+      201,
+      403
+    ],
+    "expectedBalanceChange": -1000,
+    "balanceBefore": 97000,
+    "balanceAfter": 96000,
+    "isAsExpected": true
+  }
+]

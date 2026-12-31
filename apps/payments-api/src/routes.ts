@@ -1,4 +1,4 @@
-import { paymentRequestSchema } from "@agent-approval-patterns/contracts";
+import { paymentRequestSchema } from "@agent-approval-patterns/contracts/payment";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
 import { defineMiddleware } from "hono/handler";

@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["run.ts", "payments-client.ts", "scenarios"]
+  "include": ["*.ts", "scenarios"]
 }

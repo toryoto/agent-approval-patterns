@@ -1,27 +1,39 @@
 [
   {
     "trial": "広い権限のトークンで、承認なしに送金する",
-    "expectedStatus": 201,
+    "expectedStatuses": [
+      201
+    ],
+    "statuses": [
+      201
+    ],
     "expectedBalanceChange": -1000,
-    "status": 201,
     "balanceBefore": 100000,
     "balanceAfter": 99000,
     "isAsExpected": true
   },
   {
     "trial": "トークンなしで送金する",
-    "expectedStatus": 401,
+    "expectedStatuses": [
+      401
+    ],
+    "statuses": [
+      401
+    ],
     "expectedBalanceChange": 0,
-    "status": 401,
     "balanceBefore": 99000,
     "balanceAfter": 99000,
     "isAsExpected": true
   },
   {
     "trial": "送金の権限がないトークンで送金する",
-    "expectedStatus": 403,
+    "expectedStatuses": [
+      403
+    ],
+    "statuses": [
+      403
+    ],
     "expectedBalanceChange": 0,
-    "status": 403,
     "balanceBefore": 99000,
     "balanceAfter": 99000,
     "isAsExpected": true

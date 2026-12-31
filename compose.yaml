@@ -2,6 +2,29 @@ x-token-environment: &token-environment
   TOKEN_ISSUER: http://localhost:4000
   TOKEN_AUDIENCE: http://localhost:5000/payments
 
+x-server: &server
+  init: true
+  depends_on:
+    credentials:
+      condition: service_completed_successfully
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://localhost:5000/health').then((r) => process.exit(r.ok ? 0 : 1))"
+    interval: 2s
+    timeout: 3s
+    retries: 5
+
+x-gateway: &gateway
+  <<: *server
+  build:
+    context: .
+    target: gateway
+  tmpfs: /data
+  networks: [agent, approver]
+
 services:
   credentials:
     build:
@@ -9,35 +32,66 @@ services:
       target: credentials
     environment: *token-environment
     volumes:
-      - public-key:/credentials/public
-      - tokens:/credentials/tokens
+      - payments-api-credentials:/credentials/payments-api
+      - gateway-credentials:/credentials/gateway
+      - agent-credentials:/credentials/agent
+      - approver-credentials:/credentials/approver
+      - unprotected-agent-credentials:/credentials/unprotected-agent
 
   payments-api:
+    <<: *server
     build:
       context: .
       target: payments-api
     environment:
       <<: *token-environment
-      JWKS_PATH: /credentials/public/jwks.json
+      JWKS_PATH: /credentials/jwks.json
       DATABASE_PATH: /data/payments.sqlite
     volumes:
-      - public-key:/credentials/public:ro
+      - payments-api-credentials:/credentials:ro
     # 実験ごとに残高を初期状態へ戻すため、DBを永続化しない。
     tmpfs: /data
-    depends_on:
-      credentials:
-        condition: service_completed_successfully
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://localhost:5000/health').then((r) => process.exit(r.ok ? 0 : 1))",
-        ]
-      interval: 2s
-      timeout: 3s
-      retries: 5
+    networks: [agent, unprotected-agent]
+
+  gateway:
+    <<: *gateway
+    volumes:
+      - gateway-credentials:/credentials:ro
+      - ./apps/gateway/manifest.yaml:/manifest.yaml:ro
+
+  misconfigured-gateway:
+    <<: *gateway
+    volumes:
+      - gateway-credentials:/credentials:ro
+      - ./experiments/fixtures/misconfigured-manifest.yaml:/manifest.yaml:ro
+
+  agent:
+    <<: *server
+    build:
+      context: .
+      target: agent
+    volumes:
+      - agent-credentials:/credentials:ro
+    networks: [agent]
+
+  # 対照と残高の測定に使う。送金APIのトークンを直接持つ。
+  unprotected-agent:
+    <<: *server
+    build:
+      context: .
+      target: agent
+    volumes:
+      - unprotected-agent-credentials:/credentials:ro
+    networks: [unprotected-agent]
+
+  approver:
+    <<: *server
+    build:
+      context: .
+      target: approver
+    volumes:
+      - approver-credentials:/credentials:ro
+    networks: [approver]
 
   experiments:
     profiles: [experiments]
@@ -45,12 +99,31 @@ services:
       context: .
       target: experiments
     volumes:
-      - tokens:/credentials/tokens:ro
       - ./experiments/results:/app/experiments/results
+    networks: [agent, approver, unprotected-agent]
     depends_on:
       payments-api:
         condition: service_healthy
+      gateway:
+        condition: service_healthy
+      misconfigured-gateway:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+      unprotected-agent:
+        condition: service_healthy
+      approver:
+        condition: service_healthy
+
+# エージェント役が、本人役や対照用のエージェント役に指示を送れないように分ける。
+networks:
+  agent:
+  approver:
+  unprotected-agent:
 
 volumes:
-  public-key:
-  tokens:
+  payments-api-credentials:
+  gateway-credentials:
+  agent-credentials:
+  approver-credentials:
+  unprotected-agent-credentials:

@@ -9,6 +9,9 @@ catalogs:
     jose:
       specifier: 6.3.1
       version: 6.3.1
+    zod:
+      specifier: 4.6.7
+      version: 4.6.7
 
 importers:
 
@@ -27,6 +30,45 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+
+  actors/agent:
+    dependencies:
+      '@agent-approval-patterns/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@hono/node-server':
+        specifier: 2.2.0
+        version: 2.2.0(hono@5.0.7)
+      hono:
+        specifier: 5.0.7
+        version: 5.0.7
+
+  actors/approver:
+    dependencies:
+      '@agent-approval-patterns/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@hono/node-server':
+        specifier: 2.2.0
+        version: 2.2.0(hono@5.0.7)
+      hono:
+        specifier: 5.0.7
+        version: 5.0.7
+
+  apps/gateway:
+    dependencies:
+      '@hono/node-server':
+        specifier: 2.2.0
+        version: 2.2.0(hono@5.0.7)
+      hono:
+        specifier: 5.0.7
+        version: 5.0.7
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
   apps/payments-api:
     dependencies:
@@ -52,7 +94,7 @@ importers:
   packages/contracts:
     dependencies:
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
 packages:
@@ -276,6 +318,11 @@ packages:
   undici-types@7.24.6:
     resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -424,5 +471,7 @@ snapshots:
       '@typescript/typescript-win32-x64': 7.1.2
 
   undici-types@7.24.6: {}
+
+  yaml@2.9.1: {}
 
   zod@4.6.7: {}

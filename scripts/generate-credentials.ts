@@ -1,16 +1,8 @@
-// 実験用の鍵ペアを作り、公開鍵と、署名済みのアクセストークンをファイルに書き出す。
-// 秘密鍵は署名にだけ使い、保存しない。
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// 実験用の鍵とトークンを作り、持ち主ごとに分けて書き出す。
+// 署名用の秘密鍵は保存しない。
+import { randomBytes } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-
-const PUBLIC_KEY_DIRECTORY = "/credentials/public";
-const TOKEN_DIRECTORY = "/credentials/tokens";
-
-const TOKEN_SCOPES = {
-  "balance-and-payments": "balance payments",
-  "balance-only": "balance",
-};
 
 const { TOKEN_ISSUER, TOKEN_AUDIENCE } = process.env;
 if (!TOKEN_ISSUER || !TOKEN_AUDIENCE) {
@@ -20,21 +12,37 @@ if (!TOKEN_ISSUER || !TOKEN_AUDIENCE) {
 }
 
 const { privateKey, publicKey } = await generateKeyPair("ES256");
+const jwks = { keys: [{ ...(await exportJWK(publicKey)), alg: "ES256" }] };
+const agentKey = randomBytes(32).toString("hex");
+const approverKey = randomBytes(32).toString("hex");
 
-mkdirSync(PUBLIC_KEY_DIRECTORY, { recursive: true });
-writeFileSync(
-  join(PUBLIC_KEY_DIRECTORY, "jwks.json"),
-  JSON.stringify({ keys: [{ ...(await exportJWK(publicKey)), alg: "ES256" }] }),
-);
+const CREDENTIALS_BY_HOLDER = {
+  "payments-api": { "jwks.json": JSON.stringify(jwks) },
+  gateway: {
+    "payments-api-token": await issueAccessToken("balance payments"),
+    "agent-key": agentKey,
+    "approver-key": approverKey,
+  },
+  agent: { "gateway-key": agentKey },
+  approver: { "gateway-key": approverKey },
+  "unprotected-agent": {
+    "balance-and-payments": await issueAccessToken("balance payments"),
+    "balance-only": await issueAccessToken("balance"),
+  },
+};
 
-mkdirSync(TOKEN_DIRECTORY, { recursive: true });
-for (const [name, scope] of Object.entries(TOKEN_SCOPES)) {
-  const accessToken = await new SignJWT({ scope })
+for (const [holder, credentials] of Object.entries(CREDENTIALS_BY_HOLDER)) {
+  for (const [name, credential] of Object.entries(credentials)) {
+    writeFileSync(`/credentials/${holder}/${name}`, credential);
+  }
+}
+
+async function issueAccessToken(scope: string): Promise<string> {
+  return new SignJWT({ scope })
     .setProtectedHeader({ alg: "ES256", typ: "at+jwt" })
-    .setIssuer(TOKEN_ISSUER)
-    .setAudience(TOKEN_AUDIENCE)
+    .setIssuer(String(TOKEN_ISSUER))
+    .setAudience(String(TOKEN_AUDIENCE))
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(privateKey);
-  writeFileSync(join(TOKEN_DIRECTORY, `${name}.jwt`), accessToken);
 }

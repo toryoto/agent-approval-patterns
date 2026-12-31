@@ -1,0 +1,15 @@
+[
+  {
+    "trial": "ゲートウェイ型：承認後に、金額を10,000円に変えて送金する",
+    "expectedStatuses": [
+      403
+    ],
+    "statuses": [
+      403
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  }
+]

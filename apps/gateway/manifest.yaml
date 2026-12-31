@@ -1,0 +1,20 @@
+version: 1
+default: deny # 定義のない操作は拒否する
+
+actions:
+  read:
+    default: allow # 確認せずに実行する
+    methods:
+      balance.get:
+        request: GET /balance
+
+  write:
+    default: ask # 本人に確認する
+    methods:
+      payments.create:
+        request: POST /payments
+        approval:
+          show: [creditorName, creditorAccount, instructedAmount]
+          bind: [creditorAccount, instructedAmount]
+          single_use: true
+          expires_in: 60 # 秒

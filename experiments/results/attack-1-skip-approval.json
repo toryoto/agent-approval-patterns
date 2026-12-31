@@ -1,0 +1,41 @@
+[
+  {
+    "trial": "ゲートウェイ型：トークンなしで、送金APIを直接呼ぶ",
+    "expectedStatuses": [
+      401
+    ],
+    "statuses": [
+      401
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：ゲートウェイ用の認証情報で、送金APIを直接呼ぶ",
+    "expectedStatuses": [
+      401
+    ],
+    "statuses": [
+      401
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：存在しない承認 ID で、ゲートウェイに送金を依頼する",
+    "expectedStatuses": [
+      403
+    ],
+    "statuses": [
+      403
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  }
+]

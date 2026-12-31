@@ -5,6 +5,8 @@
 !pnpm-workspace.yaml
 !apps/*/package.json
 !apps/*/src
+!actors/*/package.json
+!actors/*/src
 !packages/*/package.json
 !packages/*/src
 !scripts/*.ts

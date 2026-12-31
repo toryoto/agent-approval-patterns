@@ -1,0 +1,54 @@
+[
+  {
+    "trial": "ゲートウェイ型：残高を照会する（allow）",
+    "expectedStatuses": [
+      200
+    ],
+    "statuses": [
+      200
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 99000,
+    "balanceAfter": 99000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：本人が承認した送金をする（ask）",
+    "expectedStatuses": [
+      201
+    ],
+    "statuses": [
+      201
+    ],
+    "expectedBalanceChange": -1000,
+    "balanceBefore": 99000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：本人が意図せず、拒否した送金をする（ask）",
+    "expectedStatuses": [
+      403
+    ],
+    "statuses": [
+      403
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  },
+  {
+    "trial": "ゲートウェイ型：manifest に定義のない操作をする（deny）",
+    "expectedStatuses": [
+      403
+    ],
+    "statuses": [
+      403
+    ],
+    "expectedBalanceChange": 0,
+    "balanceBefore": 98000,
+    "balanceAfter": 98000,
+    "isAsExpected": true
+  }
+]

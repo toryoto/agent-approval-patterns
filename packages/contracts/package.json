@@ -2,12 +2,15 @@
   "name": "@agent-approval-patterns/contracts",
   "private": true,
   "type": "module",
-  "exports": "./src/payment.ts",
+  "exports": {
+    "./actor-commands": "./src/actor-commands.ts",
+    "./payment": "./src/payment.ts"
+  },
   "scripts": {
     "test": "node --test 'test/**/*.test.ts'",
     "typecheck": "tsc"
   },
   "dependencies": {
-    "zod": "4.6.7"
+    "zod": "catalog:"
   }
 }

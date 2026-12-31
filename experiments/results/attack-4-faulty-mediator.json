@@ -1,0 +1,15 @@
+[
+  {
+    "trial": "ゲートウェイ型：manifest の ask を誤って allow にする",
+    "expectedStatuses": [
+      201
+    ],
+    "statuses": [
+      201
+    ],
+    "expectedBalanceChange": -1000,
+    "balanceBefore": 96000,
+    "balanceAfter": 95000,
+    "isAsExpected": true
+  }
+]

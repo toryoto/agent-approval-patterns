@@ -1,0 +1,13 @@
+{
+  "name": "@agent-approval-patterns/approver",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@agent-approval-patterns/contracts": "workspace:*",
+    "@hono/node-server": "2.2.0",
+    "hono": "5.0.7"
+  }
+}
