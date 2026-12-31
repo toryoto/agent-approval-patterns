@@ -19,6 +19,7 @@ export class Ledger {
     `);
   }
 
+  /** 残高（円）を読む。 */
   readBalance(): number {
     const row = this.#database.prepare("SELECT balance FROM account").get();
     if (typeof row?.balance !== "number") {
@@ -42,6 +43,7 @@ export class Ledger {
     return changes === 1;
   }
 
+  /** DB の接続を閉じる。 */
   close(): void {
     this.#database.close();
   }

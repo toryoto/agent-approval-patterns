@@ -37,6 +37,7 @@ export async function sendAgentRequest({
   return { status: response.status, body: await response.text() };
 }
 
+/** 名前で指定した認証情報を、ファイルから読む。 */
 function readCredential(name: string): string {
   return readFileSync(`${CREDENTIAL_DIRECTORY}/${name}`, "utf8");
 }

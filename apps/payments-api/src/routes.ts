@@ -58,6 +58,7 @@ export function createRoutes({
   return routes;
 }
 
+/** トークンに必要な scope がなければ403を返すミドルウェアを作る。 */
 function requireScope(requiredScope: string) {
   return defineMiddleware<AuthorizedEnv>(async (c, next) => {
     if (!hasScope(c.get("accessTokenPayload"), requiredScope)) {

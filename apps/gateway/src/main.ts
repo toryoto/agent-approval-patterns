@@ -21,6 +21,7 @@ const routes = createRoutes({
 
 serve({ fetch: routes.fetch, port: PORT });
 
+/** 名前で指定した認証情報を、ファイルから読む。 */
 function readCredential(name: string): string {
   return readFileSync(`/credentials/${name}`, "utf8");
 }

@@ -34,6 +34,7 @@ for (const [name, trials] of Object.entries(SCENARIOS)) {
 
 process.exitCode = isAllAsExpected ? 0 : 1;
 
+/** シナリオの結果を表で表示する。 */
 function printResults(scenarioName: string, results: TrialResult[]): void {
   console.log(`\n${scenarioName}`);
   console.table(

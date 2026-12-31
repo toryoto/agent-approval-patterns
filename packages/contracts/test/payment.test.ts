@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paymentRequestSchema } from "../src/payment.ts";
 
+/** 指定した金額の送金依頼を作る。 */
 function buildPaymentWithAmount(amount: unknown): unknown {
   return {
     creditorName: "A-san",

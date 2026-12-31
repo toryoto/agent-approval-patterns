@@ -37,6 +37,7 @@ for (const [holder, credentials] of Object.entries(CREDENTIALS_BY_HOLDER)) {
   }
 }
 
+/** 送金APIのアクセストークンを、1時間の期限で発行する。 */
 async function issueAccessToken(scope: string): Promise<string> {
   return new SignJWT({ scope })
     .setProtectedHeader({ alg: "ES256", typ: "at+jwt" })

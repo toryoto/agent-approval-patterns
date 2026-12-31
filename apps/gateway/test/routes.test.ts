@@ -34,6 +34,7 @@ beforeEach(() => {
   });
 });
 
+/** エージェントとして送金を依頼する。 */
 async function postPayment(
   payment: unknown,
   approvalId?: string,
@@ -48,6 +49,7 @@ async function postPayment(
   });
 }
 
+/** 送金の承認を依頼し、承認 ID を返す。 */
 async function requestApproval(): Promise<string> {
   const response = await postPayment(PAYMENT);
   assert.equal(response.status, 202);
@@ -55,6 +57,7 @@ async function requestApproval(): Promise<string> {
   return approvalId;
 }
 
+/** 承認または拒否を送り、ステータスを返す。 */
 async function decide(
   approvalId: string,
   action: "approve" | "reject",

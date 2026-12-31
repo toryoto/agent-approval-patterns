@@ -82,6 +82,7 @@ export class Policy {
 
 type Action = z.infer<typeof actionSchema>;
 
+/** manifest の定義から操作を組み立てる。ask なのに approval がなければ例外にする。 */
 function buildOperation(
   name: string,
   { default: decision }: Action,

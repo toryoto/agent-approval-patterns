@@ -32,6 +32,7 @@ beforeEach(() => {
   });
 });
 
+/** 署名する前のアクセストークンを作る。 */
 function buildAccessToken(scope = "balance payments", typ = "at+jwt"): SignJWT {
   return new SignJWT({ scope })
     .setProtectedHeader({ alg: "ES256", typ })
@@ -40,6 +41,7 @@ function buildAccessToken(scope = "balance payments", typ = "at+jwt"): SignJWT {
     .setExpirationTime("1m");
 }
 
+/** 送金を依頼する。accessToken が null なら、トークンを付けない。 */
 async function postPayment(
   accessToken: string | null,
   payment: unknown = PAYMENT,

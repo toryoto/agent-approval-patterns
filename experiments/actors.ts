@@ -84,6 +84,7 @@ export async function commandApprover(
   return postCommand(`${APPROVER_URL}/reviews`, command);
 }
 
+/** 役のコンテナに指示を送り、応答を返す。指示が失敗すれば例外にする。 */
 async function postCommand<Command, Reply>(
   url: string,
   command: Command,

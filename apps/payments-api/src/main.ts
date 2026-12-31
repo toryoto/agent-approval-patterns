@@ -23,6 +23,7 @@ const server = serve({ fetch: routes.fetch, port: PORT }, ({ port }) => {
 // コンテナの PID 1 では SIGTERM の既定動作が無効なため、明示的に終了する。
 process.once("SIGTERM", () => server.close(() => ledger.close()));
 
+/** 必須の環境変数を読む。設定されていなければ例外にする。 */
 function readRequiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {

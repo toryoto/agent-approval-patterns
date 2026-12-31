@@ -28,12 +28,14 @@ export async function reviewApproval({
   return "rejected";
 }
 
+/** 本人に表示する送金の内容を、ゲートウェイから取得する。 */
 async function fetchShownFields(approvalId: string): Promise<unknown> {
   const response = await callGateway("GET", `/approvals/${approvalId}`);
   const { shownFields } = (await response.json()) as { shownFields: unknown };
   return shownFields;
 }
 
+/** 本人の API キーでゲートウェイを呼ぶ。成功以外の応答は例外にする。 */
 async function callGateway(method: string, path: string): Promise<Response> {
   const approverApiKey = readFileSync("/credentials/approver-api-key", "utf8");
   const response = await fetch(`${GATEWAY_URL}${path}`, {

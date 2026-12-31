@@ -10,7 +10,9 @@ export interface RoutesDependencies {
   policy: Policy;
   approvals: Approvals;
   forwardToUpstream: UpstreamForwarder;
+  /** エージェントがゲートウェイを呼ぶための API キー */
   agentApiKey: string;
+  /** 本人が承認・拒否するための API キー。本人のログインの代わりに使う */
   approverApiKey: string;
 }
 
@@ -55,6 +57,7 @@ function createApprovalRoutes({
   return routes;
 }
 
+/** manifest に従い、依頼を拒否するか、本人の承認を求めるか、送金APIへ転送する。 */
 async function enforcePolicy(
   c: Context,
   { policy, approvals, forwardToUpstream }: RoutesDependencies,
@@ -96,7 +99,7 @@ async function enforcePolicy(
   return forwardToUpstream(operation.request, body);
 }
 
-/** 本文が JSON のオブジェクトでなければ undefined を返す。 */
+/** 本文を JSON のオブジェクトとして読む。オブジェクトでなければ undefined を返す。 */
 async function parseJsonObject(c: Context): Promise<RequestFields | undefined> {
   const body: unknown = await c.req.json().catch(() => undefined);
   const isObject =
@@ -104,10 +107,12 @@ async function parseJsonObject(c: Context): Promise<RequestFields | undefined> {
   return isObject ? (body as RequestFields) : undefined;
 }
 
+/** 本人に表示する項目が、本文にすべてあるかを返す。 */
 function hasShownFields(body: RequestFields, { show }: ApprovalRule): boolean {
   return show.every((field) => Object.hasOwn(body, field));
 }
 
+/** 本文から、指定した項目だけを取り出す。 */
 function pickFields(body: RequestFields, fields: string[]): RequestFields {
   return Object.fromEntries(fields.map((field) => [field, body[field]]));
 }
