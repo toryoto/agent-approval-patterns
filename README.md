@@ -28,10 +28,16 @@ AIエージェントの送金を題材に、本人の承認を強制する2つ�
 ```mermaid
 flowchart LR
   agent[エージェント] -- 1. 送金を依頼 --> gateway[ゲートウェイ]
-  approver[本人] -- 2. 内容を見て承認 --> gateway
-  agent -- 3. 承認IDを付けて再依頼 --> gateway
-  gateway -- 4. 転送 --> payments[送金API]
+  gateway -- 2. 承認待ちで保存 --> approvals[(承認DB)]
+  approver[本人] -- 3. 内容を見て承認 --> gateway
+  gateway -- 4. 承認済みに更新 --> approvals
+  agent -- 5. 承認IDを付けて再依頼 --> gateway
+  gateway -- 6. 照合して使用済みに更新 --> approvals
+  gateway -- 7. 転送 --> payments[送金API]
+  payments -- 8. 残高を更新 --> ledger[(残高DB)]
 ```
+
+承認DBには、依頼の内容と、承認待ち・承認済み・使用済みなどの状態を保存します。ゲートウェイは、再依頼の内容を承認DBの記録と照合してから転送します。どちらのDBもSQLiteのファイルで、それぞれゲートウェイと送金APIだけが読み書きします。
 
 | 登場人物 | フォルダ | 持つ認証情報 |
 | --- | --- | --- |
