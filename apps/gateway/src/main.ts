@@ -11,6 +11,8 @@ const PAYMENTS_API_URL = "http://payments-api:5000";
 const routes = createRoutes({
   policy: new Policy(readFileSync("/manifest.yaml", "utf8")),
   approvals: new Approvals("/data/approvals.sqlite"),
+  // エージェントに本物のトークンを見せないため、信頼できるゲートウェイだけが持ち、転送のたびに付ける。
+  // 実験を簡単にするため、1つのトークンをファイルから読む。本番では保管庫に置き、利用者ごとに分けて更新する。
   forwardToUpstream: createUpstreamForwarder(
     PAYMENTS_API_URL,
     readCredential("payments-api-token"),

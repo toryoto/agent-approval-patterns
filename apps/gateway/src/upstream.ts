@@ -26,6 +26,8 @@ export function createUpstreamForwarder(
 ): UpstreamForwarder {
   return async (request, body) => {
     const [method, path] = request.split(" ");
+    // エージェントが送ってくる Authorization ヘッダーには、ゲートウェイを呼ぶための agent-api-key が入っている。
+    // それを送金APIに渡さないように、ヘッダーは引き継がず、ゲートウェイが本物のトークンを付ける。
     const response = await fetch(`${baseUrl}${path}`, {
       method,
       headers: {

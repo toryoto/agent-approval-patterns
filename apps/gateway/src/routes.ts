@@ -95,6 +95,8 @@ async function enforcePolicy(
     return c.json({ approvalId: newApprovalId }, 202);
   }
 
+  // 同じ承認の依頼が同時に届いても二重に送金しないように、ゲートウェイは転送の前に承認を使用済みにする。
+  // そのため、転送に失敗した場合も、エージェントは承認を取り直す必要がある。
   if (!approvals.consume(approvalId, operationName, boundFields)) {
     return c.json({ error: "approval_not_usable" }, 403);
   }
