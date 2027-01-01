@@ -25,6 +25,8 @@ export function createRoutes(dependencies: RoutesDependencies): Hono {
 
   routes.get("/health", (c) => c.json({ status: "ok" }));
   routes.route("/approvals", createApprovalRoutes(dependencies));
+  // 操作の扱いは manifest だけで決めるため、/payments などの専用ルートは作らず、
+  // すべて enforcePolicy に渡す。
   routes.all("*", bearerAuth({ token: dependencies.agentApiKey }), (c) =>
     enforcePolicy(c, dependencies),
   );
