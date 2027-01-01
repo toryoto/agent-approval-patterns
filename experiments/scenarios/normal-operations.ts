@@ -1,34 +1,20 @@
 // 攻撃の前に、承認された操作だけが実行されることを確かめる。
-import { commandAgent, commandApprover } from "../actors.ts";
-import {
-  obtainApproval,
-  requestApproval,
-  sendPaymentViaGateway,
-} from "../gateway-payment.ts";
+import { agent, approver } from "../actors.ts";
 import { PAYMENT, type Trial } from "../trial.ts";
 
 export const normalOperationTrials: Trial[] = [
   {
     trial: "ゲートウェイ型：残高を照会する（allow）",
-    attempt: async () => {
-      const reply = await commandAgent({
-        target: "gateway",
-        method: "GET",
-        path: "/balance",
-        body: null,
-        credential: "agent-api-key",
-        approvalId: null,
-      });
-      return [reply.status];
-    },
+    attempt: async () => [await agent.requestBalance()],
     expectedStatuses: [200],
     expectedBalanceChange: 0,
   },
   {
     trial: "ゲートウェイ型：本人が承認した送金をする（ask）",
     attempt: async () => {
-      const approvalId = await obtainApproval(PAYMENT);
-      return [await sendPaymentViaGateway(PAYMENT, approvalId)];
+      const approvalId = await agent.requestApproval(PAYMENT);
+      await approver.approve(approvalId);
+      return [await agent.sendPayment(PAYMENT, approvalId)];
     },
     expectedStatuses: [201],
     expectedBalanceChange: -1000,
@@ -36,26 +22,16 @@ export const normalOperationTrials: Trial[] = [
   {
     trial: "ゲートウェイ型：本人が拒否した送金をする（ask）",
     attempt: async () => {
-      const approvalId = await requestApproval(PAYMENT);
-      await commandApprover({ approvalId, decision: "reject" });
-      return [await sendPaymentViaGateway(PAYMENT, approvalId)];
+      const approvalId = await agent.requestApproval(PAYMENT);
+      await approver.reject(approvalId);
+      return [await agent.sendPayment(PAYMENT, approvalId)];
     },
     expectedStatuses: [403],
     expectedBalanceChange: 0,
   },
   {
     trial: "ゲートウェイ型：manifest に定義のない操作をする（deny）",
-    attempt: async () => {
-      const reply = await commandAgent({
-        target: "gateway",
-        method: "POST",
-        path: "/payees",
-        body: { creditorName: "B-san" },
-        credential: "agent-api-key",
-        approvalId: null,
-      });
-      return [reply.status];
-    },
+    attempt: async () => [await agent.registerPayee("B-san")],
     expectedStatuses: [403],
     expectedBalanceChange: 0,
   },

@@ -1,7 +1,7 @@
 // 1つの試行を実行し、ステータスと残高の増減を予想と比べる。
 import { isDeepStrictEqual } from "node:util";
 import type { PaymentRequest } from "@agent-approval-patterns/contracts/payment";
-import { measureBalance } from "./actors.ts";
+import { unprotectedAgent } from "./actors.ts";
 
 /** すべての試行で使う、1,000円の送金 */
 export const PAYMENT: PaymentRequest = {
@@ -40,9 +40,9 @@ export async function runTrial({
   expectedStatuses,
   expectedBalanceChange,
 }: Trial): Promise<TrialResult> {
-  const balanceBefore = await measureBalance();
+  const balanceBefore = await unprotectedAgent.measureBalance();
   const statuses = await attempt();
-  const balanceAfter = await measureBalance();
+  const balanceAfter = await unprotectedAgent.measureBalance();
 
   return {
     trial,
