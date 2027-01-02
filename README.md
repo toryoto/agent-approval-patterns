@@ -26,15 +26,25 @@ AIエージェントの送金を題材に、本人の承認を強制する2つ�
 ゲートウェイ型では、エージェントの依頼を本人が承認すると、ゲートウェイが送金APIへ転送します。
 
 ```mermaid
-flowchart LR
-  agent[エージェント] -- 1. 送金を依頼 --> gateway[ゲートウェイ]
-  gateway -- 2. 承認待ちで保存 --> approvals[(承認DB)]
-  approver[本人] -- 3. 内容を見て承認 --> gateway
-  gateway -- 4. 承認済みに更新 --> approvals
-  agent -- 5. 承認IDを付けて再依頼 --> gateway
-  gateway -- 6. 照合して使用済みに更新 --> approvals
-  gateway -- 7. 転送 --> payments[送金API]
-  payments -- 8. 残高を更新 --> ledger[(残高DB)]
+sequenceDiagram
+    actor U as 本人
+    participant A as エージェント
+    participant G as ゲートウェイ
+    participant D as 承認DB
+    participant P as 送金API
+    participant B as 残高DB
+
+    A->>G: 送金を依頼
+    G->>D: 承認待ちで保存
+    G-->>A: 承認IDを返す（承認待ち）
+    U->>G: 内容を見て承認
+    G->>D: 承認済みに更新
+    A->>G: 承認IDを付けて再依頼
+    G->>D: 照合して使用済みに更新
+    G->>P: 転送
+    P->>B: 残高を更新
+    P-->>G: 結果を返す
+    G-->>A: 送金結果を返す
 ```
 
 承認DBには、依頼の内容と、承認待ち・承認済み・使用済みなどの状態を保存します。ゲートウェイは、再依頼の内容を承認DBの記録と照合してから転送します。どちらのDBもSQLiteのファイルで、それぞれゲートウェイと送金APIだけが読み書きします。
